@@ -1,0 +1,32 @@
+<%- include('partials/header') %>
+<section class="container py-5">
+  <h1 class="h2 mb-1">Submissions</h1>
+  <p class="text-muted mb-4">Stored in server memory only. Restart the server and this list is empty again.</p>
+
+  <% if (sent) { %><div class="alert alert-success" role="status">Message received. Thank you.</div><% } %>
+
+  <% if (!submissions.length) { %>
+    <div class="empty-state">
+      <p class="mb-3">No messages yet.</p>
+      <a class="btn btn-primary" href="/contact">Send the first message</a>
+    </div>
+  <% } else { %>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead><tr><th>Received</th><th>Name</th><th>Email</th><th>Topic</th><th>Message</th></tr></thead>
+        <tbody>
+          <% submissions.forEach(function (s) { %>
+            <tr>
+              <td class="text-nowrap"><%= new Date(s.receivedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) %></td>
+              <td><%= s.name %></td>
+              <td><%= s.email %></td>
+              <td><span class="badge text-bg-light border"><%= s.topic %></span></td>
+              <td class="msg-cell"><%= s.message %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</section>
+<%- include('partials/footer') %>

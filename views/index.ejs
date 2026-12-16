@@ -1,0 +1,99 @@
+<%- include('partials/header') %>
+
+<!-- Hero: the real structure of the internship (4 levels, 8 tasks) is the visual -->
+<section class="hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <h1 class="display-title">Eight tasks.<br>Four levels.<br>One working app.</h1>
+        <p class="lead-copy">Task Hub is a small task manager built step by step: forms and server-side rendering at the bottom, a secured API with background jobs at the top.</p>
+        <div class="d-flex flex-wrap gap-2">
+          <% if (user) { %>
+            <a class="btn btn-primary btn-lg" href="/dashboard">Open dashboard</a>
+          <% } else { %>
+            <a class="btn btn-primary btn-lg" href="/register">Create an account</a>
+            <a class="btn btn-outline-dark btn-lg" href="/contact">Try the contact form</a>
+          <% } %>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <ol class="stairs" aria-label="The four levels of the internship">
+          <li class="step step-4"><strong>Level 4 · Expert</strong><span>OAuth, external API, rate limits, job queue, caching</span></li>
+          <li class="step step-3"><strong>Level 3 · Advanced</strong><span>Live validation, client-side routing, REST API</span></li>
+          <li class="step step-2"><strong>Level 2 · Intermediate</strong><span>Inline validation, temporary storage, responsive CSS</span></li>
+          <li class="step step-1"><strong>Level 1 · Beginner</strong><span>HTML forms, Express server, EJS views</span></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Task 3: multi-section layout -->
+<section class="section" id="tasks">
+  <div class="container">
+    <h2 class="section-title">Where each task lives in the app</h2>
+    <div class="task-list">
+      <a class="task-row" href="/contact"><span class="task-num">Task 1</span><span class="task-name">Forms and server-side rendering</span><span class="task-where">Contact form, EJS views, Express endpoints</span></a>
+      <a class="task-row" href="/contact"><span class="task-num">Task 2</span><span class="task-name">Inline validation and server validation</span><span class="task-where">Contact form, stored temporarily on the server</span></a>
+      <a class="task-row" href="#tasks"><span class="task-num">Task 3</span><span class="task-name">Advanced CSS and responsive layout</span><span class="task-where">This page, built on Bootstrap 5</span></a>
+      <a class="task-row" href="/register"><span class="task-num">Task 4</span><span class="task-name">Password strength and dynamic DOM</span><span class="task-where">Sign-up form and the hash-routed dashboard</span></a>
+      <a class="task-row" href="/dashboard"><span class="task-num">Task 5</span><span class="task-name">REST API with CRUD</span><span class="task-where">Tasks view, <code>/api/tasks</code></span></a>
+      <a class="task-row" href="/login"><span class="task-num">Task 6</span><span class="task-name">Database and authentication</span><span class="task-where">SQLite, bcrypt, JWT cookie, role checks</span></a>
+      <a class="task-row" href="/dashboard#/weather"><span class="task-num">Task 7</span><span class="task-name">External API, OAuth, rate limiting</span><span class="task-where">Weather lookup, GitHub login, error handling</span></a>
+      <a class="task-row" href="/dashboard#/jobs"><span class="task-num">Task 8</span><span class="task-name">Middleware, background jobs, caching</span><span class="task-where">Job queue view, cached API responses</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tint" id="how">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-5">
+        <h2 class="section-title">Try it in four steps</h2>
+      </div>
+      <div class="col-md-7">
+        <ol class="how-steps">
+          <li>Send a message through the contact form and watch it appear on the submissions page.</li>
+          <li>Create an account. The password meter updates as you type.</li>
+          <li>Add a few tasks in the dashboard, then filter and edit them.</li>
+          <li>Open Jobs to see the welcome email processed in the background.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="stat-strip" id="stats">
+      <div><span class="stat-value" data-count="8">0</span><span class="stat-label">tasks covered</span></div>
+      <div><span class="stat-value" data-count="14">0</span><span class="stat-label">API endpoints</span></div>
+      <div><span class="stat-value" data-count="4">0</span><span class="stat-label">levels</span></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Count-up numbers when they scroll into view (Task 3: interaction)
+  (function () {
+    var els = document.querySelectorAll('[data-count]');
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function run(el) {
+      var target = Number(el.dataset.count);
+      if (reduce) { el.textContent = target; return; }
+      var start = null;
+      function tick(ts) {
+        if (!start) start = ts;
+        var p = Math.min((ts - start) / 900, 1);
+        el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+        if (p < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { run(e.target); io.unobserve(e.target); } });
+    });
+    els.forEach(function (el) { io.observe(el); });
+  })();
+</script>
+<%- include('partials/footer') %>

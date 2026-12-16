@@ -1,0 +1,103 @@
+<%- include('partials/header') %>
+<section class="container narrow py-5">
+  <h1 class="h2 mb-1">Contact</h1>
+  <p class="text-muted mb-4">Send a message. It is checked in your browser first, then again on the server, then kept in memory until the server restarts.</p>
+
+  <% if (Object.keys(errors).length) { %>
+    <div class="alert alert-danger" role="alert">The server rejected the form. Fix the fields marked below.</div>
+  <% } %>
+
+  <!-- Task 1: HTML form posting to an Express endpoint. Task 2: novalidate so our own inline JS drives the messages -->
+  <form id="contact-form" method="post" action="/contact" novalidate class="form-card">
+    <div class="mb-3">
+      <label for="name" class="form-label">Full name</label>
+      <input type="text" class="form-control <%= errors.name ? 'is-invalid' : '' %>" id="name" name="name" value="<%= values.name || '' %>" autocomplete="name">
+      <div class="invalid-feedback"><%= errors.name || '' %></div>
+    </div>
+    <div class="row g-3 mb-3">
+      <div class="col-md-6">
+        <label for="email" class="form-label">Email</label>
+        <input type="email" class="form-control <%= errors.email ? 'is-invalid' : '' %>" id="email" name="email" value="<%= values.email || '' %>" autocomplete="email">
+        <div class="invalid-feedback"><%= errors.email || '' %></div>
+      </div>
+      <div class="col-md-6">
+        <label for="phone" class="form-label">Phone <span class="text-muted">(optional)</span></label>
+        <input type="tel" class="form-control <%= errors.phone ? 'is-invalid' : '' %>" id="phone" name="phone" value="<%= values.phone || '' %>" autocomplete="tel">
+        <div class="invalid-feedback"><%= errors.phone || '' %></div>
+      </div>
+    </div>
+    <div class="mb-3">
+      <label for="topic" class="form-label">Topic</label>
+      <select class="form-select <%= errors.topic ? 'is-invalid' : '' %>" id="topic" name="topic">
+        <% topics.forEach(function (t) { %><option value="<%= t %>" <%= values.topic === t ? 'selected' : '' %>><%= t %></option><% }) %>
+      </select>
+      <div class="invalid-feedback"><%= errors.topic || '' %></div>
+    </div>
+    <div class="mb-3">
+      <label for="message" class="form-label">Message</label>
+      <textarea class="form-control <%= errors.message ? 'is-invalid' : '' %>" id="message" name="message" rows="5" maxlength="500"><%= values.message || '' %></textarea>
+      <div class="d-flex justify-content-between">
+        <div class="invalid-feedback d-block"><%= errors.message || '' %></div>
+        <small class="text-muted ms-auto" id="msg-count">0 / 500</small>
+      </div>
+    </div>
+    <div class="form-check mb-4">
+      <input class="form-check-input" type="checkbox" id="newsletter" name="newsletter" <%= values.newsletter ? 'checked' : '' %>>
+      <label class="form-check-label" for="newsletter">Send me project updates</label>
+    </div>
+    <button type="submit" class="btn btn-primary">Send message</button>
+  </form>
+</section>
+
+<script>
+  // Task 2: inline JavaScript for client-side validation (mirrors src/validators.js)
+  (function () {
+    var form = document.getElementById('contact-form');
+    var emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    var phoneRe = /^\+?[0-9\s-]{10,15}$/;
+    var nameRe = /^[\p{L}\p{M}\s.'-]+$/u;
+
+    var rules = {
+      name: function (v) {
+        if (v.length < 2 || v.length > 50) return 'Name must be 2-50 characters.';
+        if (!nameRe.test(v)) return "Name can only contain letters, spaces, . ' and -";
+      },
+      email: function (v) {
+        if (!v) return 'Email is required.';
+        if (!emailRe.test(v)) return 'Enter a valid email address.';
+      },
+      phone: function (v) { if (v && !phoneRe.test(v)) return 'Phone must be 10-15 digits (spaces, - and + allowed).'; },
+      message: function (v) { if (v.length < 10 || v.length > 500) return 'Message must be 10-500 characters.'; }
+    };
+
+    function check(field) {
+      var input = form.elements[field];
+      var msg = rules[field](input.value.trim());
+      input.classList.toggle('is-invalid', Boolean(msg));
+      input.classList.toggle('is-valid', !msg && input.value.trim() !== '');
+      var fb = input.parentElement.querySelector('.invalid-feedback');
+      if (fb) fb.textContent = msg || '';
+      return !msg;
+    }
+
+    Object.keys(rules).forEach(function (field) {
+      form.elements[field].addEventListener('blur', function () { check(field); });
+      form.elements[field].addEventListener('input', function () { if (form.elements[field].classList.contains('is-invalid')) check(field); });
+    });
+
+    var message = document.getElementById('message');
+    var counter = document.getElementById('msg-count');
+    function count() { counter.textContent = message.value.length + ' / 500'; }
+    message.addEventListener('input', count);
+    count();
+
+    form.addEventListener('submit', function (e) {
+      var allOk = Object.keys(rules).map(check).every(Boolean);
+      if (!allOk) {
+        e.preventDefault();
+        form.querySelector('.is-invalid').focus();
+      }
+    });
+  })();
+</script>
+<%- include('partials/footer') %>

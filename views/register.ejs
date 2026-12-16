@@ -1,0 +1,45 @@
+<%- include('partials/header') %>
+<section class="container narrow py-5">
+  <h1 class="h2 mb-1">Create account</h1>
+  <p class="text-muted mb-4">Already registered? <a href="/login">Log in</a></p>
+
+  <form id="register-form" class="form-card" novalidate>
+    <div class="alert alert-danger d-none" id="form-error" role="alert"></div>
+    <div class="mb-3">
+      <label for="name" class="form-label">Full name</label>
+      <input type="text" class="form-control" id="name" name="name" autocomplete="name">
+      <div class="invalid-feedback"></div>
+    </div>
+    <div class="mb-3">
+      <label for="email" class="form-label">Email</label>
+      <input type="email" class="form-control" id="email" name="email" autocomplete="email">
+      <div class="invalid-feedback"></div>
+    </div>
+    <div class="mb-2">
+      <label for="password" class="form-label">Password</label>
+      <div class="input-group has-validation">
+        <input type="password" class="form-control" id="password" name="password" autocomplete="new-password" aria-describedby="rules">
+        <button class="btn btn-outline-secondary" type="button" id="toggle-pw" aria-pressed="false">Show</button>
+        <div class="invalid-feedback"></div>
+      </div>
+    </div>
+
+    <!-- Task 4: strength meter + rules checklist, updated on every keystroke -->
+    <div class="strength mb-1" aria-hidden="true"><div class="strength-bar" id="strength-bar"></div></div>
+    <p class="small mb-2" id="strength-label">Strength: enter a password</p>
+    <ul class="rules list-unstyled small mb-3" id="rules">
+      <% rules.forEach(function (r) { %><li data-rule="<%= r.id %>"><span class="rule-dot"></span><%= r.label %></li><% }) %>
+    </ul>
+
+    <div class="mb-4">
+      <label for="confirm" class="form-label">Confirm password</label>
+      <input type="password" class="form-control" id="confirm" autocomplete="new-password">
+      <div class="invalid-feedback">Passwords do not match.</div>
+    </div>
+    <button type="submit" class="btn btn-primary w-100" id="submit-btn">Create account</button>
+    <% if (githubEnabled) { %><a class="btn btn-outline-dark w-100 mt-2" href="/auth/github">Continue with GitHub</a><% } %>
+  </form>
+</section>
+<script src="/js/auth.js"></script>
+<script>initRegister();</script>
+<%- include('partials/footer') %>

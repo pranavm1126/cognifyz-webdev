@@ -1,0 +1,20 @@
+<%- include('partials/header') %>
+<div class="container py-4" id="app" data-user="<%= JSON.stringify(user) %>">
+  <div class="row g-4">
+    <aside class="col-md-3 col-lg-2">
+      <!-- Task 4: client-side routing. These are hash links; dashboard.js swaps the view without a page reload. -->
+      <nav class="side-nav nav flex-md-column" aria-label="Dashboard">
+        <a class="nav-link" href="#/tasks" data-route="tasks">Tasks</a>
+        <a class="nav-link" href="#/weather" data-route="weather">Weather</a>
+        <a class="nav-link" href="#/jobs" data-route="jobs">Jobs</a>
+        <a class="nav-link" href="#/profile" data-route="profile">Profile</a>
+      </nav>
+    </aside>
+    <section class="col-md-9 col-lg-10">
+      <div id="notice" class="notice" role="status" aria-live="polite"></div>
+      <div id="view" tabindex="-1"></div>
+    </section>
+  </div>
+</div>
+<script src="/js/dashboard.js"></script>
+<%- include('partials/footer') %>
